@@ -160,6 +160,24 @@ textarea.t{min-height:90px;resize:vertical}
 .hp{position:absolute;left:-5000px}
 .hint{display:block;font-weight:500;color:var(--muted);font-size:.82rem;margin-top:3px}
 .info{display:grid;gap:12px;margin:8px 0 24px}
+.bfband{background:#111;color:#f6f0df;padding:90px 0 20px}
+.bfband .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.bfband b{display:block;color:#f2c230;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
+.bfband strong{display:block;font-size:1.35rem;line-height:1.2}
+.bfband small{display:block;opacity:.8;font-size:.85rem;margin-top:4px}
+.bfband .btn{background:#f2c230;color:#111;flex:none}
+.bfband .bfgift{color:#f6f0df;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.bfband .bfbtns{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.bfband .bfimg{display:block;width:100%;max-width:420px;height:170px;object-fit:cover;object-position:50% 45%;border-radius:16px;margin:0 0 16px;box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+@media (min-width:900px){.bfband .wrap{flex-wrap:nowrap}.bfband .bfimg{width:260px;height:200px;margin:0;order:-1;flex:none}}
+.bfband .bfxmas{display:block;margin-top:6px;color:#f6f0df;font-weight:700}
+.toim{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 18px}
+.toim label{display:block;border:2px solid #d9e3dc;border-radius:14px;padding:12px 14px;cursor:pointer;background:#fff}
+.toim label b{display:block;font-size:1rem;color:var(--g800)}
+.toim label small{display:block;font-size:.82rem;color:#5d6b61;margin-top:2px}
+.toim input{position:absolute;opacity:0;pointer-events:none}
+.toim label:has(input:checked){border-color:var(--g700);background:var(--g100);box-shadow:inset 0 0 0 1px var(--g700)}
+[hidden]{display:none!important}
 .info div{display:flex;gap:12px;align-items:flex-start;background:var(--g100);border-radius:14px;padding:12px 14px;font-size:.92rem}
 .info i{font-style:normal;font-size:1.3rem;line-height:1}
 .kaappi{margin:0;display:flex;gap:14px;align-items:center;background:var(--g100);border-radius:14px;padding:12px 14px;font-size:.88rem}
@@ -222,7 +240,7 @@ footer img{height:70px;width:auto;opacity:.9}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 <title>Pitkäsen Kurkkutila · Kurkkupurkit</title>
-<meta name="description" content="Rapeat maustekurkut Perniön Nurkkilasta. Tilaa purkit verkosta ja nouda kylmiöstä joka päivä 9–18.">
+<meta name="description" content="Rapeat maustekurkut Perniön Nurkkilasta. Tilaa purkit verkosta ja nouda Laukantien itsepalveluautomaatista joka päivä.">
 <meta property="og:title" content="Pitkäsen Kurkkutila · Kurkkupurkit">
 <meta property="og:description" content="Rapeat maustekurkut omalta pellolta purkkiin. 6 € / purkki, 3 tai enemmän 5 € / purkki.">
 <meta property="og:image" content="https://kurkkutila.github.io/jars.jpg">
@@ -244,6 +262,8 @@ footer img{height:70px;width:auto;opacity:.9}
     </div>
   </div>
 </nav>
+
+<div class="bfband" id="bfband" hidden><div class="wrap"><img class="bfimg" id="bfimg" alt="" hidden><div><b data-i="bfTitle"></b><strong data-i="bfText"></strong><small data-i="bfLow"></small></div><button class="btn" type="button" id="bfBtn" data-i="bfBtn"></button></div></div>
 
 <header class="hero" id="top">
   <div class="hero-bg" id="herobg"></div>
@@ -297,16 +317,31 @@ footer img{height:70px;width:auto;opacity:.9}
         <label class="f"><span data-i="fName"></span><input class="t" name="nimi" autocomplete="name" required></label>
         <label class="f"><span data-i="fPhone"></span><input class="t" name="puhelin" type="tel" autocomplete="tel" required></label>
       </div>
-      <small class="hint" data-i="fDateHint" style="display:block;margin:4px 0 10px"></small>
-      <div class="row">
-        <label class="f"><span data-i="fDate"></span><select class="t" name="noutoPvm" required></select></label>
-        <label class="f"><span data-i="fTime"></span><select class="t" name="noutoAika" required></select></label>
+      <div class="toim" role="radiogroup">
+        <label><input type="radio" name="toimitus" value="nouto" checked><b data-i="tNouto"></b><small data-i="tNoutoSub"></small></label>
+        <label><input type="radio" name="toimitus" value="posti"><b data-i="tPosti"></b><small data-i="tPostiSub"></small></label>
+      </div>
+      <div id="noutoKentat">
+        <small class="hint" data-i="fDateHint" style="display:block;margin:4px 0 10px"></small>
+        <div class="row">
+          <label class="f"><span data-i="fDate"></span><select class="t" name="noutoPvm"></select></label>
+          <label class="f"><span data-i="fTime"></span><select class="t" name="noutoAika"></select></label>
+        </div>
+      </div>
+      <div id="postiKentat" hidden>
+        <label class="f"><span data-i="fStreet"></span><input class="t" name="katu" autocomplete="street-address"></label>
+        <div class="row">
+          <label class="f"><span data-i="fZip"></span><input class="t" name="postinro" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
+          <label class="f"><span data-i="fCity"></span><input class="t" name="toimipaikka" autocomplete="address-level2"></label>
+        </div>
+        <label class="f"><span data-i="fLocker"></span> <span class="opt" data-i="optional"></span><small class="hint" data-i="fLockerHint"></small><input class="t" name="automaatti"></label>
       </div>
       <label class="f"><span data-i="fEmail"></span> <span class="opt" data-i="fEmailOpt"></span><input class="t" name="email" type="email" autocomplete="email"></label>
       <label class="f"><span data-i="fMsg"></span> <span class="opt" data-i="optional"></span><small class="hint" data-i="fMsgHint"></small><textarea class="t" name="viesti" data-ph="fMsgPh"></textarea></label>
       <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="info">
-        <div><i>📍</i><span data-i="infoPickup"></span></div>
+        <div id="infoNouto"><i>📍</i><span data-i="infoPickup"></span></div>
+        <div id="infoPosti" hidden><i>📦</i><span data-i="infoPost"></span></div>
       </div>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -371,8 +406,8 @@ footer img{height:70px;width:auto;opacity:.9}
 </div>
 
 <script>
-var KUVAT = {"jars": "jars.jpg", "harvest": "harvest.jpg", "labelKoru": "label-koru.jpg", "labelChili": "label-chili.jpg", "labelValkosipuli": "label-valkosipuli.jpg", "labelJoulu": "label-joulu.jpg", "labelVoileipa": "label-voileipa.jpg", "logoCream": "logo-cream.png", "logoGreen": "logo-green.png"};
-var ASET = {"mobilepay": "040 079 4090", "hintaKpl": 6, "hintaMaara": 5, "reitti": "https://www.google.com/maps/dir/?api=1&destination=60.142838,23.043580"};
+var KUVAT = {"jars": "jars.jpg", "harvest": "harvest.jpg", "labelKoru": "label-koru.jpg", "labelChili": "label-chili.jpg", "labelValkosipuli": "label-valkosipuli.jpg", "labelJoulu": "label-joulu.jpg", "labelVoileipa": "label-voileipa.jpg", "logoCream": "logo-cream.png", "logoGreen": "logo-green.png", "bf8pack": "bf-8pack.jpg"};
+var ASET = {"mobilepay": "040 079 4090", "hintaKpl": 6, "hintaMaara": 5, "postiPieni": 11, "postiIso": 14, "postiMax": 8, "bf": {"alku": "2026-11-27", "loppu": "2026-12-03", "kpl": 8, "nouto": 32, "posti": 39, "vertailu": 40}, "reitti": "https://www.google.com/maps/dir/?api=1&destination=60.161978,23.038958"};
 var API = 'https://script.google.com/macros/s/AKfycbzNFtjHZAIpZDyJ0rxpxFaMdAgb6eJlf4M0Lxg96fLWg_Ir6fpuqPh-yfmWu6AfJI7J/exec';
 
 var ING = {
@@ -415,7 +450,7 @@ var T = {
   heroEyebrow:'Suoraan tilalta · Perniön Nurkkila',
   heroTitle:'Rapeat kurkut <em>omalta pellolta</em> purkkiin.',
   heroLead:'Neljä makua kotimaisesta avomaankurkusta. Valitse purkit, maksa MobilePaylla ja nouda tilauksesi Laukantien itsepalveluautomaatista, joka päivä.',
-  heroBtn:'Valitse purkit →', heroGhost:'Joululahjaksi 🎄',
+  heroBtn:'Valitse purkit →', heroGhost:'Joululahjaksi',
   marquee:['100 % kotimainen','Rapeat','Avomaankurkku','Perniön Nurkkilasta','3+ purkkia 5 € / kpl','Nouto joka päivä itsepalveluautomaatista','Tilaa jouluksi viimeistään 20.12.','Rajoitettu erä'],
   prodPill:'680 g purkki · 6 € · 3+ purkkia 5 € / kpl', prodTitle:'Valitse suosikkisi',
   prodText:'Kaikki maut ovat samanhintaisia. Yksi purkki maksaa 6 €. Kun tilaat vähintään kolme purkkia, jokainen purkki maksaa 5 €, ja voit yhdistellä makuja vapaasti. Rajoitettu erä: tilaa jouluksi viimeistään 20.12. tai niin kauan kuin purkkeja riittää.',
@@ -423,14 +458,14 @@ var T = {
   storage:'Säilytys avaamattomana huoneenlämmössä, avattuna jääkaapissa. Parasta ennen: katso purkin pohja.',
   nutHead:'Ravintosisältö / 100 g', nut:['Energia','Rasva','josta tyydyttynyttä','Hiilihydraatit','josta sokereita','Proteiini','Suola'],
   allergy:'Allergeeni: sinappi.',
-  giftDeadline:'🎄 Tilaa jouluksi viimeistään 20.12.<small>tai niin kauan kuin purkkeja riittää. Rajoitettu erä!</small>',
+  giftDeadline:'Tilaa jouluksi viimeistään 20.12.<small>tai niin kauan kuin purkkeja riittää. Rajoitettu erä!</small>',
   giftBow:'Hyvää Joulua!', giftEyebrow:'Joululahjaksi',
-  giftTitle:'Purkki, joka <em>ilahduttaa</em>.',
-  giftText:'Saat purkit halutessasi joulun erikoisetiketillä. Erikoisetiketti on sama kaikissa purkeissa riippumatta siitä, mitä makua tilaat, ja siinä lukee kuten kuvassa: <b>Kurkkutilan Koruviipaleet · Christmas Edition · Hyvää Joulua! God Jul!</b> Purkit sopivat valmiiksi lahjaksi työkaverille, naapurille tai joulupöytään.',
+  giftTitle:'Aito lahja <em>suoraan tilalta</em>.',
+  giftText:'Saat purkit halutessasi joulun erikoisetiketillä. Erikoisetiketti on sama kaikissa purkeissa riippumatta siitä, mitä makua tilaat, ja siinä lukee kuten kuvassa: <b>Kurkkutilan Koruviipaleet · Christmas Edition · Hyvää Joulua! God Jul!</b> Kurkut ovat omalta pellolta Perniön Nurkkilasta, joten purkki on aito paikallinen lahja työkaverille, naapurille tai joulupöytään.',
   giftSwitch:'Haluan jouluetiketin', giftSwitchSmall:'Sama etiketti kaikille maille · ei lisähintaa', giftHowMany:'Montako purkkia jouluetiketillä?',
-  formTitle:'Tilaus', formSub:'Täytä yhteystietosi ja valitse noutopäivä. Nouto Laukantien itsepalveluautomaatista (Laukantie 151, Perniö).',
+  formTitle:'Tilaus', formSub:'Täytä yhteystietosi ja valitse, noudatko purkit automaatista vai postitammeko ne.',
   routeBtn:'🗺️ Reitti automaatille', routeLink:'Reitti Laukantien automaatille (Google Maps)',
-  kaappiCap:'Tältä itsepalveluautomaatti näyttää: Laukantie 151, Perniö, tien varrella.', fDate:'Noutopäivä', fTime:'Noutoaika', fDateHint:'Valitse noutoaika vähintään 2 tuntia etukäteen. Purkit odottavat automaatissa valitsemastasi ajasta alkaen.', timePh:'Valitse päivä', timePh2:'Valitse aika', errPick:'Valitse noutopäivä ja -aika (vähintään 2 tuntia etukäteen).',
+  bfTitle:'Black Friday 27.11.–3.12.', bfText:'8 purkkia 32 € noudettuna tai 39 € postitettuna', bfLow:'Valitse mitkä tahansa 8 purkkia. Jouluetiketti ilman lisähintaa. Alin hinta 30 päivän aikana: 40 € (8 purkkia, nouto).', bfBtn:'Valitse purkit', bfImgAlt:'Kahdeksan purkin pakkaus kutistekalvossa', bfSavePick:'Black Friday: säästät {s} € (alin hinta 30 pv: 40 €)', bfSavePost:'Black Friday 8-pack: postitus sisältyy hintaan', tNouto:'Nouto automaatista', tNoutoSub:'Laukantie 151, Perniö · ilmainen', tPosti:'Postitus Suomeen', tPostiSub:'Postin paketti noutopisteeseen · +11 € (1–2 purkkia) / +14 € (3–8 purkkia)', fStreet:'Katuosoite', fZip:'Postinumero', fCity:'Postitoimipaikka', fLocker:'Toivottu pakettiautomaatti', fLockerHint:'Posti toimittaa paketin lähimpään noutopisteeseesi. Voit toivoa tiettyä automaattia.', errAddr:'Täytä postiosoite (katuosoite, postinumero ja postitoimipaikka).', sumPost:'Postikulut', infoPost:'<b>Postitus:</b> lähetämme paketit maanantaisin ja tiistaisin, kun maksu on tullut. Perillä yleensä 1–3 arkipäivässä, ja Posti ilmoittaa, kun paketin voi noutaa. Purkit pakataan huolellisesti. Postitse jouluksi: tilaa viimeistään 15.12.', donePost:'Postitamme purkit, kun maksu on tullut (lähetykset ma ja ti). Posti ilmoittaa sinulle, kun paketin voi noutaa.', kaappiCap:'Tältä itsepalveluautomaatti näyttää: Laukantie 151, Perniö, tien varrella.', fDate:'Noutopäivä', fTime:'Noutoaika', fDateHint:'Valitse noutoaika vähintään 2 tuntia etukäteen. Purkit odottavat automaatissa valitsemastasi ajasta alkaen.', timePh:'Valitse päivä', timePh2:'Valitse aika', errPick:'Valitse noutopäivä ja -aika (vähintään 2 tuntia etukäteen).',
   fName:'Nimi', fPhone:'Puhelin', fEmail:'Sähköposti', fEmailOpt:'(vahvistus sähköpostiin)', fMsg:'Viesti', optional:'(vapaaehtoinen)',
   infoPickup:'<b>Nouto:</b> Laukantien itsepalveluautomaatista (Laukantie 151, Perniö) joka päivä, valitsemastasi ajasta alkaen. Tilauksesi löytyy automaatista tilausnumerollasi. Perniön ja Särkisalon alueelle voimme toimittaa sopimuksen mukaan, kirjoita toiveesi viestikenttään.',
   fMsgHint:'Toivotko toimitusta Perniön tai Särkisalon alueelle? Kirjoita toiveesi tähän, niin sovitaan erikseen.', fMsgPh:'Esim. toimitustoive ja osoite',
@@ -459,7 +494,7 @@ var T = {
   heroEyebrow:'Direkt från gården · Nurkkila, Bjärnå',
   heroTitle:'Krispig gurka <em>från vår egen åker</em>, rakt i burken.',
   heroLead:'Fyra smaker av inhemsk frilandsgurka. Välj burkar, betala med MobilePay och hämta beställningen från självbetjäningsautomaten på Laukantie, varje dag.',
-  heroBtn:'Välj burkar →', heroGhost:'Som julklapp 🎄',
+  heroBtn:'Välj burkar →', heroGhost:'Som julklapp',
   marquee:['100 % inhemsk','Krispig','Frilandsgurka','Från Nurkkila i Bjärnå','3+ burkar 5 € / st','Avhämtning varje dag från automaten','Beställ till jul senast 20.12.','Begränsat parti'],
   prodPill:'Burk 680 g · 6 € · 3+ burkar 5 € / st', prodTitle:'Välj din favorit',
   prodText:'Alla smaker kostar lika mycket. En burk kostar 6 €. När du beställer minst tre burkar kostar varje burk 5 €, och du kan blanda smakerna fritt. Begränsat parti: beställ till jul senast 20.12. eller så länge lagret räcker.',
@@ -467,14 +502,14 @@ var T = {
   storage:'Förvaras oöppnad i rumstemperatur, öppnad i kylskåp. Bäst före: se burkens botten.',
   nutHead:'Näringsinnehåll / 100 g', nut:['Energi','Fett','varav mättat fett','Kolhydrater','varav sockerarter','Protein','Salt'],
   allergy:'Allergen: senap.',
-  giftDeadline:'🎄 Beställ till jul senast 20.12.<small>eller så länge lagret räcker. Begränsat parti!</small>',
+  giftDeadline:'Beställ till jul senast 20.12.<small>eller så länge lagret räcker. Begränsat parti!</small>',
   giftBow:'God Jul!', giftEyebrow:'Som julklapp',
-  giftTitle:'En burk som <em>gläder</em>.',
-  giftText:'Om du vill får du burkarna med en särskild juletikett. Juletiketten är densamma på alla burkar oavsett vilken smak du beställer, och texten är som på bilden: <b>Kurkkutilan Koruviipaleet · Christmas Edition · Hyvää Joulua! God Jul!</b> Burkarna passar som färdig present till arbetskamraten, grannen eller julbordet.',
+  giftTitle:'En äkta present <em>direkt från gården</em>.',
+  giftText:'Om du vill får du burkarna med en särskild juletikett. Juletiketten är densamma på alla burkar oavsett vilken smak du beställer, och texten är som på bilden: <b>Kurkkutilan Koruviipaleet · Christmas Edition · Hyvää Joulua! God Jul!</b> Gurkorna kommer från vår egen åker i Nurkkila i Bjärnå, så burken är en äkta lokal present till arbetskamraten, grannen eller julbordet.',
   giftSwitch:'Jag vill ha juletikett', giftSwitchSmall:'Samma etikett för alla smaker · inget tillägg i priset', giftHowMany:'Hur många burkar med juletikett?',
-  formTitle:'Beställning', formSub:'Fyll i dina kontaktuppgifter och välj avhämtningsdag. Avhämtning från självbetjäningsautomaten på Laukantie (Laukantie 151, Bjärnå).',
+  formTitle:'Beställning', formSub:'Fyll i dina kontaktuppgifter och välj om du hämtar burkarna från automaten eller om vi skickar dem.',
   routeBtn:'🗺️ Vägbeskrivning till automaten', routeLink:'Vägbeskrivning till automaten på Laukantie (Google Maps)',
-  kaappiCap:'Så här ser självbetjäningsautomaten ut: Laukantie 151, Bjärnå, vid vägen.', fDate:'Avhämtningsdag', fTime:'Tid', fDateHint:'Välj tid minst 2 timmar i förväg. Burkarna väntar i automaten från den tid du valt.', timePh:'Välj dag', timePh2:'Välj tid', errPick:'Välj dag och tid för avhämtningen (minst 2 timmar i förväg).',
+  bfTitle:'Black Friday 27.11.–3.12.', bfText:'8 burkar 32 € avhämtade eller 39 € med post', bfLow:'Välj vilka 8 burkar som helst. Juletikett utan extra kostnad. Lägsta pris under 30 dagar: 40 € (8 burkar, avhämtning).', bfBtn:'Välj burkar', bfImgAlt:'Förpackning med åtta burkar i krympfilm', bfSavePick:'Black Friday: du sparar {s} € (lägsta pris 30 d: 40 €)', bfSavePost:'Black Friday 8-pack: porto ingår i priset', tNouto:'Avhämtning från automaten', tNoutoSub:'Laukantie 151, Bjärnå · gratis', tPosti:'Postförsändelse i Finland', tPostiSub:'Posti-paket till utlämningsställe · +11 € (1–2 burkar) / +14 € (3–8 burkar)', fStreet:'Gatuadress', fZip:'Postnummer', fCity:'Postanstalt', fLocker:'Önskad paketautomat', fLockerHint:'Posti levererar paketet till ditt närmaste utlämningsställe. Du kan önska en viss automat.', errAddr:'Fyll i postadressen (gatuadress, postnummer och postanstalt).', sumPost:'Porto', infoPost:'<b>Postförsändelse:</b> vi skickar paket på måndagar och tisdagar när betalningen har kommit. Framme oftast inom 1–3 vardagar och Posti meddelar när paketet kan hämtas. Burkarna packas omsorgsfullt. Med posten till jul: beställ senast 15.12.', donePost:'Vi skickar burkarna när betalningen har kommit (utskick mån och tis). Posti meddelar dig när paketet kan hämtas.', kaappiCap:'Så här ser självbetjäningsautomaten ut: Laukantie 151, Bjärnå, vid vägen.', fDate:'Avhämtningsdag', fTime:'Tid', fDateHint:'Välj tid minst 2 timmar i förväg. Burkarna väntar i automaten från den tid du valt.', timePh:'Välj dag', timePh2:'Välj tid', errPick:'Välj dag och tid för avhämtningen (minst 2 timmar i förväg).',
   fName:'Namn', fPhone:'Telefon', fEmail:'E-post', fEmailOpt:'(bekräftelse per e-post)', fMsg:'Meddelande', optional:'(frivilligt)',
   infoPickup:'<b>Avhämtning:</b> från självbetjäningsautomaten på Laukantie (Laukantie 151, Bjärnå) varje dag, från den tid du valt. Din beställning finns i automaten under ditt beställningsnummer. Inom Bjärnå och Finby kan vi leverera enligt överenskommelse, skriv ditt önskemål i meddelandefältet.',
   fMsgHint:'Önskar du leverans inom Bjärnå eller Finby? Skriv ditt önskemål här, så kommer vi överens.', fMsgPh:'T.ex. leveransönskemål och adress',
@@ -503,7 +538,7 @@ var T = {
   heroEyebrow:'Straight from the farm · Nurkkila, Perniö',
   heroTitle:'Crunchy pickles <em>from our own fields</em>, straight into the jar.',
   heroLead:'Four flavours of Finnish field-grown cucumber. Choose your jars, pay with MobilePay and collect your order from the self-service pickup machine on Laukantie, any day.',
-  heroBtn:'Choose jars →', heroGhost:'Christmas gifts 🎄',
+  heroBtn:'Choose jars →', heroGhost:'Christmas gifts',
   marquee:['100 % Finnish','Crunchy','Field-grown','From Nurkkila, Perniö','3+ jars 5 € each','Self-service pickup daily','Order for Christmas by 20.12.','Limited batch'],
   prodPill:'680 g jar · 6 € · 3+ jars 5 € each', prodTitle:'Choose your favourite',
   prodText:'All flavours cost the same. One jar is 6 €. When you order at least three jars, every jar costs 5 €, and you can mix flavours freely. Limited batch: order for Christmas by 20.12. or while stocks last.',
@@ -511,14 +546,14 @@ var T = {
   storage:'Store unopened at room temperature, refrigerate after opening. Best before: see the bottom of the jar.',
   nutHead:'Nutrition / 100 g', nut:['Energy','Fat','of which saturates','Carbohydrate','of which sugars','Protein','Salt'],
   allergy:'Allergen: mustard.',
-  giftDeadline:'🎄 Order for Christmas by 20.12.<small>or while stocks last. Limited batch!</small>',
+  giftDeadline:'Order for Christmas by 20.12.<small>or while stocks last. Limited batch!</small>',
   giftBow:'Merry Christmas!', giftEyebrow:'Christmas gifts',
-  giftTitle:'A jar that <em>brings joy</em>.',
-  giftText:'If you like, you can get your jars with a special Christmas label. The Christmas label is the same on every jar, whichever flavour you order, and it reads as in the picture: <b>Kurkkutilan Koruviipaleet · Christmas Edition · Hyvää Joulua! God Jul!</b> The jars make a ready gift for a colleague, a neighbour or the Christmas table.',
+  giftTitle:'A genuine gift <em>straight from the farm</em>.',
+  giftText:'If you like, you can get your jars with a special Christmas label. The Christmas label is the same on every jar, whichever flavour you order, and it reads as in the picture: <b>Kurkkutilan Koruviipaleet · Christmas Edition · Hyvää Joulua! God Jul!</b> The cucumbers come from our own field in Nurkkila, Perniö, so each jar is a genuine local gift for a colleague, a neighbour or the Christmas table.',
   giftSwitch:'I want the Christmas label', giftSwitchSmall:'Same label for all flavours · no extra cost', giftHowMany:'How many jars with the Christmas label?',
-  formTitle:'Order', formSub:'Fill in your details and choose a pickup day. Pickup from the self-service machine on Laukantie (Laukantie 151, Perniö).',
+  formTitle:'Order', formSub:'Fill in your details and choose whether you collect the jars from the machine or we post them.',
   routeBtn:'🗺️ Directions to the pickup machine', routeLink:'Directions to the pickup machine on Laukantie (Google Maps)',
-  kaappiCap:'This is the self-service pickup machine: Laukantie 151, Perniö, by the road.', fDate:'Pickup day', fTime:'Pickup time', fDateHint:'Choose a time at least 2 hours ahead. Your jars will be waiting in the machine from the time you choose.', timePh:'Choose a day', timePh2:'Choose a time', errPick:'Please choose a pickup day and time (at least 2 hours ahead).',
+  bfTitle:'Black Friday 27.11.–3.12.', bfText:'8 jars for 32 € collected or 39 € posted', bfLow:'Choose any 8 jars. Christmas label at no extra cost. Lowest price in the past 30 days: 40 € (8 jars, pickup).', bfBtn:'Choose your jars', bfImgAlt:'A shrink-wrapped tray of eight jars', bfSavePick:'Black Friday: you save {s} € (lowest price in 30 days: 40 €)', bfSavePost:'Black Friday 8-pack: postage included in the price', tNouto:'Pickup from the machine', tNoutoSub:'Laukantie 151, Perniö · free', tPosti:'Delivery by post (Finland)', tPostiSub:'Posti parcel to a pickup point · +11 € (1–2 jars) / +14 € (3–8 jars)', fStreet:'Street address', fZip:'Postcode', fCity:'Town', fLocker:'Preferred parcel locker', fLockerHint:'Posti delivers the parcel to your nearest pickup point. You can ask for a specific locker.', errAddr:'Please fill in the postal address (street, postcode and town).', sumPost:'Postage', infoPost:'<b>By post:</b> we send parcels on Mondays and Tuesdays once the payment has arrived. It usually arrives within 1–3 working days and Posti lets you know when it can be collected. The jars are packed with care. For Christmas by post: order by 15.12.', donePost:'We will post your jars once the payment has arrived (parcels go out Mon and Tue). Posti will let you know when the parcel can be collected.', kaappiCap:'This is the self-service pickup machine: Laukantie 151, Perniö, by the road.', fDate:'Pickup day', fTime:'Pickup time', fDateHint:'Choose a time at least 2 hours ahead. Your jars will be waiting in the machine from the time you choose.', timePh:'Choose a day', timePh2:'Choose a time', errPick:'Please choose a pickup day and time (at least 2 hours ahead).',
   fName:'Name', fPhone:'Phone', fEmail:'Email', fEmailOpt:'(confirmation by email)', fMsg:'Message', optional:'(optional)',
   infoPickup:'<b>Pickup:</b> from the self-service machine on Laukantie (Laukantie 151, Perniö), any day, from the time you choose. Your order will be in the machine under your order number. We can deliver in the Perniö and Särkisalo area by arrangement; write your request in the message field.',
   fMsgHint:'Would you like delivery in the Perniö or Särkisalo area? Write your request here and we will arrange it separately.', fMsgPh:'E.g. delivery request and address',
@@ -548,11 +583,22 @@ function $(s, r){ return (r||document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
 function price(n){ return n*(n>=3 ? ASET.hintaMaara : ASET.hintaKpl); }
 function total(){ var n=0; for (var k in qty) n+=qty[k]; return n; }
+var toimitus='nouto';
+function bfOn(){ if (!ASET.bf) return false; if (ASET.bf.force) return true; var d=new Date(), p=function(x){return (x<10?'0':'')+x;}, s=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); return s>=ASET.bf.alku && s<=ASET.bf.loppu; }
+function postage(n){ if (toimitus!=='posti' || n<1) return 0; return n<=2 ? ASET.postiPieni : ASET.postiIso*Math.ceil(n/ASET.postiMax); }
+function setToimitus(v){
+  toimitus = v==='posti' ? 'posti' : 'nouto';
+  $('#noutoKentat').hidden = toimitus==='posti'; $('#postiKentat').hidden = toimitus!=='posti';
+  $('#infoNouto').hidden = toimitus==='posti'; $('#infoPosti').hidden = toimitus!=='posti';
+  update();
+}
+$$('input[name=toimitus]').forEach(function(r){ r.addEventListener('change', function(){ setToimitus(this.value); }); });
 
 // images
 $('#herobg').style.backgroundImage = 'url("'+KUVAT.jars+'")';
 $('#navlogo').src = KUVAT.logoGreen; $('#footlogo').src = KUVAT.logoCream;
 $('#jouluimg').src = KUVAT.labelJoulu;
+if (KUVAT.bf8pack){ $('#bfimg').src = KUVAT.bf8pack; $('#bfimg').alt = T[lang].bfImgAlt; $('#bfimg').hidden = false; }
 $('#storyph').style.backgroundImage = 'url("'+(KUVAT.harvest||KUVAT.cucumbers)+'")';
 document.documentElement.style.setProperty('--logo', 'url("'+KUVAT.logoCream+'")');
 
@@ -595,14 +641,21 @@ function update(){
   $('#jouluN').classList.toggle('show', joulu);
   var lines = P.filter(function(p){return qty[p.id];}).map(function(p){
     return '<li><span>'+qty[p.id]+' × '+p[lang].n+'</span><span>'+(qty[p.id]*ASET.hintaKpl)+' €</span></li>'; });
-  if (joulu && jouluKpl) lines.push('<li><span>🎄 '+(lang==='sv'?'Juletikett':lang==='en'?'Christmas label':'Jouluetiketti')+'</span><span>'+jouluKpl+(lang==='sv'?' st':lang==='en'?'':' kpl')+'</span></li>');
+  if (joulu && jouluKpl) lines.push('<li><span>'+(lang==='sv'?'Juletikett':lang==='en'?'Christmas label':'Jouluetiketti')+'</span><span>'+jouluKpl+(lang==='sv'?' st':lang==='en'?'':' kpl')+'</span></li>');
+  var bf = bfOn() && n>0 && n%ASET.bf.kpl===0;
+  if (bf){ sum = (toimitus==='posti'?ASET.bf.posti:ASET.bf.nouto)*(n/ASET.bf.kpl);
+    lines = P.filter(function(p){return qty[p.id];}).map(function(p){ return '<li><span>'+qty[p.id]+' × '+p[lang].n+'</span><span></span></li>'; });
+    if (joulu && jouluKpl) lines.push('<li><span>'+(lang==='sv'?'Juletikett':lang==='en'?'Christmas label':'Jouluetiketti')+'</span><span>'+jouluKpl+(lang==='sv'?' st':lang==='en'?'':' kpl')+'</span></li>');
+    lines.push('<li><span><b>Black Friday '+(n/ASET.bf.kpl>1?(n/ASET.bf.kpl)+' × ':'')+'8-pack</b></span><span><b>'+sum+' €</b></span></li>'); }
+  var pk = bf ? 0 : postage(n);
+  if (toimitus==='posti' && n>0 && !bf) lines.push('<li><span>'+t.sumPost+'</span><span>'+pk+' €</span></li>');
   $('#lines').innerHTML = lines.length ? lines.join('') : '<li class="empty">'+t.sumEmpty+'</li>';
   var s = n*ASET.hintaKpl - sum;
-  $('#save').textContent = s>0 ? t.save.replace('{s}', s) : '';
-  $('#total').textContent = sum+' €';
+  $('#save').textContent = bf ? (toimitus==='posti'?t.bfSavePost:t.bfSavePick.replace('{s}', ASET.bf.vertailu*n/ASET.bf.kpl - sum)) : (s>0 ? t.save.replace('{s}', s) : '');
+  $('#total').textContent = (sum+pk)+' €';
   $('#send').disabled = n===0;
   $('#bar').classList.toggle('show', n>0 && !inView($('#summary')));
-  $('#barN').textContent = t.jars(n); $('#barT').textContent = sum+' €';
+  $('#barN').textContent = t.jars(n); $('#barT').textContent = (sum+pk)+' €';
   $$('.card').forEach(function(c){ var id=c.getAttribute('data-id'); c.classList.toggle('picked', qty[id]>0); $('output',c).textContent=qty[id]; });
 }
 function inView(el){ var r=el.getBoundingClientRect(); return r.top<innerHeight && r.bottom>0; }
@@ -631,15 +684,17 @@ $('#jouluBox').addEventListener('change', function(){ joulu=this.checked; jouluK
 $('#send').addEventListener('click', function(){
   var t=T[lang], f=$('#form'), err=$('#err');
   var d = { nimi:f.nimi.value.trim(), puhelin:f.puhelin.value.trim(), email:f.email.value.trim(), viesti:f.viesti.value.trim(),
-            hp:f.hp.value, kieli:lang, noutoPvm:f.noutoPvm.value, noutoAika:f.noutoAika.value, maarat:JSON.parse(JSON.stringify(qty)), joulu:joulu, jouluKpl:jouluKpl };
+            hp:f.hp.value, kieli:lang, toimitus:toimitus, noutoPvm:f.noutoPvm.value, noutoAika:f.noutoAika.value, katu:f.katu.value.trim(), postinro:f.postinro.value.replace(/\s/g,''), toimipaikka:f.toimipaikka.value.trim(), automaatti:f.automaatti.value.trim(), maarat:JSON.parse(JSON.stringify(qty)), joulu:joulu, jouluKpl:jouluKpl };
   err.textContent='';
   if (!d.nimi || !d.puhelin){ err.textContent=t.errName; f.scrollIntoView({behavior:'smooth',block:'center'}); (d.nimi?f.puhelin:f.nimi).focus(); return; }
-  if (!d.noutoPvm || !d.noutoAika || (d.noutoPvm+' '+d.noutoAika) < earliest()){ err.textContent=t.errPick; (d.noutoPvm?f.noutoAika:f.noutoPvm).focus(); fillTimes(); return; }
+  if (toimitus==='posti'){
+    if (d.katu.length<3 || !/^\d{5}$/.test(d.postinro) || d.toimipaikka.length<2){ err.textContent=t.errAddr; (d.katu.length<3?f.katu:!/^\d{5}$/.test(d.postinro)?f.postinro:f.toimipaikka).focus(); return; }
+  } else if (!d.noutoPvm || !d.noutoAika || (d.noutoPvm+' '+d.noutoAika) < earliest()){ err.textContent=t.errPick; (d.noutoPvm?f.noutoAika:f.noutoPvm).focus(); fillTimes(); return; }
   if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){ err.textContent=t.errEmail; f.email.focus(); return; }
   var btn=this; btn.disabled=true; btn.textContent=t.sending;
   function ok(r){ r.email=d.email; lastOrder=r; fillDone(r); $('#done').classList.add('show');
       btn.textContent=T[lang].sumBtn;
-      for (var k in qty) qty[k]=0; joulu=false; $('#jouluBox').checked=false; f.reset(); update(); }
+      for (var k in qty) qty[k]=0; joulu=false; $('#jouluBox').checked=false; f.reset(); setToimitus('nouto'); }
   function fail(e){ btn.disabled=false; btn.textContent=T[lang].sumBtn;
       err.textContent = (e && e.message && !/Exception|undefined|fetch|network/i.test(e.message)) ? e.message : T[lang].errNet; }
   if (API) {
@@ -658,7 +713,8 @@ function fillDone(r){
   $('#mpNum').textContent = ASET.mobilepay;
   $('#mpMsg').textContent = t.msgWord+' '+r.nro;
   $('#doneMail').textContent = r.email ? t.doneMail.replace('{e}', r.email) : '';
-  $('#donePick').textContent = r.nouto ? t.donePickTxt.replace('{t}', r.nouto) : t.donePickup;
+  $('#donePick').textContent = r.posti ? t.donePost : (r.nouto ? t.donePickTxt.replace('{t}', r.nouto) : t.donePickup);
+  $('#routeBtn').parentNode.hidden = !!r.posti;
 }
 $('#doneClose').addEventListener('click', function(){ $('#done').classList.remove('show'); lastOrder=null; window.scrollTo({top:0,behavior:'smooth'}); });
 
@@ -693,6 +749,12 @@ $('select[name=noutoPvm]').addEventListener('change', fillTimes);
 $('#routeBtn').href = ASET.reitti;
 var start='fi'; try { start = localStorage.getItem('kurkku-lang') || 'fi'; } catch(e){}
 applyLang(start==='sv'||start==='en'?start:'fi'); onScroll();
+
+// Black Friday -nauha ja 8-pack-pikavalinta
+$('#bfband').hidden = !bfOn();
+$('#bfBtn').addEventListener('click', function(){
+  $('#tuotteet').scrollIntoView({behavior:'smooth'});
+});
 
 // Kävijälaskuri: yksi rivi taulukkoon / sivun avaus. Ei evästeitä, ei henkilötietoja.
 (function(){
